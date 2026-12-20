@@ -1,0 +1,78 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>JARVIS v0.2</title>
+<style>
+body{background:#101722;color:#e2e8f0;font:16px system-ui;max-width:1000px;margin:40px auto;padding:0 20px}
+h1{letter-spacing:.15em;margin-bottom:4px}small{color:#91a4ba}
+textarea,select,input{box-sizing:border-box;background:#1b2635;color:inherit;border:1px solid #42536b;border-radius:8px;padding:10px}
+textarea{width:100%}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+.controls label{display:flex;gap:6px;align-items:center;font-size:14px;color:#cbd5e1}
+button{background:#55d5c6;color:#102029;border:0;padding:12px 24px;border-radius:8px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+#agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.agent{background:#1b2635;padding:15px;border:1px solid #42536b;border-radius:8px}
+.state{color:#91a4ba}.completed{color:#55d5c6}.running{color:#eabf68}.failed{color:#ff8282}
+#meta{font-size:13px;color:#91a4ba;margin-top:6px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#172130;padding:15px;border-radius:8px;font-size:12px;max-height:480px;overflow:auto}
+</style>
+<h1>J.A.R.V.I.S.</h1>
+<small>Engineering Agent System v0.2 • MOCK MODE за замовчуванням / GEMINI LIVE опціонально</small>
+<h2>Завдання</h2>
+<textarea id="task" rows="3" maxlength="2000" placeholder="Наприклад: спроєктувати тестовий калькулятор"></textarea>
+<div class="controls">
+  <label>Режим:
+    <select id="mode">
+      <option value="mock" selected>MOCK (офлайн)</option>
+      <option value="gemini">GEMINI (live API)</option>
+    </select>
+  </label>
+  <label>Модель:
+    <input id="model" type="text" value="gemini-3.5-flash-lite" size="22">
+  </label>
+  <label>Max tokens:
+    <input id="max_tokens" type="number" value="800" min="16" max="2000" style="width:90px">
+  </label>
+  <button id="go">Запустити</button>
+</div>
+<div id="status" role="status"></div>
+<div id="meta"></div>
+<h2>Агенти</h2>
+<div id="agents"></div>
+<h2>Журнал подій</h2>
+<pre id="log"></pre>
+<script>
+const names=['J.A.R.V.I.S.','Developer','Researcher','Electronics','GitHub Agent','Debugger','QA Engineer','Technical Writer'];
+const states={};
+for(const n of names){
+  const box=document.createElement('div');box.className='agent';
+  const title=document.createElement('strong');title.textContent=n;
+  const state=document.createElement('div');state.className='state';state.textContent='idle';
+  box.append(title,state);document.querySelector('#agents').append(box);states[n]=state;
+}
+const button=document.querySelector('#go'),log=document.querySelector('#log'),status=document.querySelector('#status'),meta=document.querySelector('#meta');
+button.onclick=async()=>{
+  const task=document.querySelector('#task').value.trim();
+  const mode=document.querySelector('#mode').value;
+  const model=document.querySelector('#model').value.trim();
+  const max_output_tokens=parseInt(document.querySelector('#max_tokens').value,10)||800;
+  if(!task)return;
+  button.disabled=true;log.textContent='';meta.textContent='';status.textContent='running...';
+  for(const s of Object.values(states)){s.textContent='idle';s.className='state';}
+  try{
+    let r=await fetch('/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,mode,model,max_output_tokens})});
+    if(!r.ok)throw Error(await r.text());
+    let {id}=await r.json();let seen=0;
+    while(true){
+      r=await fetch('/jobs/'+id);if(!r.ok)throw Error(await r.text());
+      const j=await r.json();status.textContent=j.status + (j.error ? ' — ' + j.error : '');
+      for(const e of j.events.slice(seen)){
+        const s=states[e.agent];s.textContent=e.status;s.className='state '+e.status;
+        log.textContent+=`#${e.seq} ${e.time} | ${e.agent} | ${e.status} | ${e.detail}\n\n`;
+      }
+      seen=j.events.length;
+      if(j.usage){meta.textContent=`Режим: ${j.mode} | Input tokens: ${j.usage.input_tokens} | Output tokens: ${j.usage.output_tokens}`;}
+      if(j.status!=='running')break;
+      await new Promise(resolve=>setTimeout(resolve,250));
+    }
+  }catch(e){status.textContent=e.message;}finally{button.disabled=false;}
+};
+</script></html>

@@ -1,0 +1,31 @@
+test_content_type (test_http.HTTPTests.test_content_type) ... 127.0.0.1 - - [06/Dec/2026 18:17:14] "POST /jobs HTTP/1.1" 415 -
+ok
+test_dashboard (test_http.HTTPTests.test_dashboard) ... 127.0.0.1 - - [06/Dec/2026 18:17:14] "GET / HTTP/1.1" 200 -
+ok
+test_host (test_http.HTTPTests.test_host) ... 127.0.0.1 - - [06/Dec/2026 18:17:14] "GET / HTTP/1.1" 403 -
+ok
+test_invalid (test_http.HTTPTests.test_invalid) ... 127.0.0.1 - - [06/Dec/2026 18:17:14] "POST /jobs HTTP/1.1" 400 -
+ok
+test_job (test_http.HTTPTests.test_job) ... 127.0.0.1 - - [06/Dec/2026 18:17:14] "POST /jobs HTTP/1.1" 202 -
+127.0.0.1 - - [06/Dec/2026 18:17:14] "GET /jobs/87f899ddbd6b4eb99f8b556237951507 HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 18:17:14] "GET /jobs/87f899ddbd6b4eb99f8b556237951507 HTTP/1.1" 200 -
+ok
+test_missing (test_http.HTTPTests.test_missing) ... 127.0.0.1 - - [06/Dec/2026 18:17:14] "GET /jobs/missing HTTP/1.1" 404 -
+ok
+test_origin (test_http.HTTPTests.test_origin) ... 127.0.0.1 - - [06/Dec/2026 18:17:14] "POST /jobs HTTP/1.1" 403 -
+ok
+test_call_cap (test_jarvis.Tests.test_call_cap) ... ok
+test_callback (test_jarvis.Tests.test_callback) ... ok
+test_context (test_jarvis.Tests.test_context) ... ok
+test_failure_blocks_next_stage (test_jarvis.Tests.test_failure_blocks_next_stage) ... ok
+test_fake_live (test_jarvis.Tests.test_fake_live) ... ok
+test_incomplete (test_jarvis.Tests.test_incomplete) ... ok
+test_invalid (test_jarvis.Tests.test_invalid) ... ok
+test_single_run (test_jarvis.Tests.test_single_run) ... ok
+test_stage_order (test_jarvis.Tests.test_stage_order) ... ok
+test_workflow (test_jarvis.Tests.test_workflow) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.543s
+
+OK
